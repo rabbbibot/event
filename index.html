@@ -32,6 +32,18 @@
   @keyframes flicker { 0%,100%{opacity:.15} 7%{opacity:.4} 8%{opacity:.1} 61%{opacity:.35} 62%{opacity:.12} }
 
   .hidden { display:none !important; }
+  #boot {
+    position:fixed; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; padding:28px;
+  }
+  #bootlog {
+    width:100%; max-width:420px; font-size:13px; line-height:1.9; color:#7fb08f; white-space:pre-wrap; min-height:220px;
+    text-shadow:0 0 8px rgba(120,255,170,.35);
+  }
+  #bootlog .warn { color:#d9a441; }
+  #bootlog .bad { color:#b3262b; }
+  #bootlog .cur { display:inline-block; width:8px; height:14px; background:#7fb08f; vertical-align:-2px; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50%{ opacity:0 } }
+  #bootskip { position:fixed; bottom:14px; left:0; right:0; text-align:center; font-size:11px; color:#2f4a3a; z-index:9; letter-spacing:.2em; }
   .term-bar {
     position:fixed; top:0; left:0; right:0; z-index:4; padding:10px 14px; font-size:11px;
     color:var(--dim); display:flex; justify-content:space-between; letter-spacing:.05em;
@@ -156,10 +168,13 @@
   <span id="clock">--:--:--</span>
 </div>
 
-<div id="floaters"></div>
+<div id="boot"><div id="bootlog"></div></div>
+<div id="bootskip">TAP TO SKIP</div>
 
-<div class="center" id="gate">
-  <div class="q">WHAT IS MY NAME?</div>
+<div id="floaters" class="hidden"></div>
+
+<div class="center hidden" id="gate">
+  <div class="q">WHO SENT THIS?</div>
   <form id="form" autocomplete="off" style="width:100%;max-width:340px">
     <div class="prompt"><span>&gt;</span><input id="pw" type="text" maxlength="20" placeholder="_____" autocapitalize="characters" spellcheck="false"></div>
     <button type="submit">SUBMIT</button>
@@ -293,7 +308,13 @@
 
   // ---- 입력 처리 ----
   const form = document.getElementById("form"), pw = document.getElementById("pw"), err = document.getElementById("err");
-  const wrong = ["ACCESS DENIED.", "that is not my name.", "wrong.", "...try again.", "you are not listening."];
+  const wrong = ["ACCESS DENIED.", "that is not who sent it.", "wrong.", "...try again."];
+  // 오답 횟수가 쌓이면 단계별로 힌트 공개
+  const hints = {
+    3: "HINT 1 // the name on the box is a disguise. the letters are out of order.",
+    5: "HINT 2 // rearrange them. use every letter once.",
+    7: "HINT 3 // it is a word. a title. it starts with R."
+  };
   let wc = 0;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -315,12 +336,48 @@
         setTimeout(() => sp.classList.add("hidden"), 2700);
       }, 1700);
     } else {
-      err.textContent = wrong[wc++ % wrong.length];
+      wc++;
+      if (v === "barbi") err.textContent = "that is the name on the box. not who sent it.";
+      else err.textContent = hints[wc] || wrong[wc % wrong.length];
+      if (hints[wc] && v !== "barbi") err.style.color = "#d9a441"; else err.style.color = "";
       form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
       document.body.classList.remove("flash"); void document.body.offsetWidth; document.body.classList.add("flash");
       pw.select();
     }
   });
+
+  // ---- 접속 연출 ----
+  (function boot() {
+    const log = document.getElementById("bootlog");
+    const lines = [
+      ["> establishing connection...", 700],
+      ["> route: 3 hops [OK]", 600],
+      ["> decrypting package...", 900],
+      ["> sender: <span class='bad'>UNKNOWN</span>", 800],
+      ["> label on package: <span class='warn'>BARBI</span>", 800],
+      ["> 1 visitor detected.", 700],
+      ["> <span class='warn'>a message was left for you.</span>", 1000]
+    ];
+    let done = false, i = 0, timer;
+    function finish() {
+      if (done) return; done = true; clearTimeout(timer);
+      document.getElementById("boot").classList.add("hidden");
+      document.getElementById("bootskip").classList.add("hidden");
+      document.getElementById("gate").classList.remove("hidden");
+      document.getElementById("floaters").classList.remove("hidden");
+      const p = document.getElementById("pw"); if (p) p.focus();
+    }
+    function next() {
+      if (done) return;
+      if (i >= lines.length) { timer = setTimeout(finish, 600); return; }
+      log.innerHTML = log.innerHTML.replace(/<span class="cur"><\/span>/, "") + lines[i][0] + "\n<span class=\"cur\"></span>";
+      const d = lines[i][1]; i++;
+      timer = setTimeout(next, d);
+    }
+    document.getElementById("bootskip").addEventListener("click", finish);
+    document.getElementById("boot").addEventListener("click", finish);
+    next();
+  })();
 </script>
 </body>
 </html>
