@@ -164,7 +164,7 @@
 <canvas id="rain"></canvas>
 
 <div class="term-bar" id="bar">
-  <span>conn: <span class="onion">ibrab7x2k9q4m1zv.onion</span></span>
+  <span>conn: <span class="onion">x7x2k9q4m1zvq8d.onion</span></span>
   <span id="clock">--:--:--</span>
 </div>
 
@@ -203,8 +203,8 @@
 </div>
 
 <script>
-  // 정답(barbi)의 SHA-256 해시. 정답을 바꾸려면 소문자 정답을 해시해 교체하세요.
-  const HASH = "5c97006dda384c7aadad24d12ddd70bb84c238059fc8804661e5d334df42abef";
+  // 정답(birae, 비래)의 SHA-256 해시. 정답을 바꾸려면 소문자 정답을 해시해 교체하세요.
+  const HASHES = ["262d131da7d70259d0975d7160cf9eabb0752bf4473958edb6ccd033cfacca74", "60dcafa07b1591a1a0ae927b35d4e6327451dc47e0a063452f0a2a2e50f90651"];
 
   async function sha256(t) {
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -252,7 +252,7 @@
 
   // ---- 떠다니는 B A R B I ----
   const wrap = document.getElementById("floaters");
-  const items = "BARBI".split("").map(ch => {
+  const items = "?????".split("").map(ch => {
     const el = document.createElement("div");
     el.className = "float"; el.textContent = ch; wrap.appendChild(el);
     return {
@@ -310,18 +310,19 @@
   const wrong = ["ACCESS DENIED.", "that is not who sent it.", "wrong.", "...try again."];
   // 오답 횟수가 쌓이면 단계별로 힌트 공개
   const hints = {
-    2: "HINT 1 // the floating letters are not random. they are a name.",
-    3: "HINT 2 // it is an anagram. the letters are out of order.",
-    4: "HINT 3 // like LISTEN becomes SILENT. rearrange them.",
-    5: "HINT 4 // use every letter once. B appears twice.",
-    7: "HINT 5 // it starts with B and ends with I.",
-    9: "HINT 6 // B A _ _ I"
+    2: "HINT 1 // I took her body.",
+    3: "HINT 2 // don't worry. I am a good one.",
+    4: "HINT 3 // she is still here. I am just borrowing her for a while.",
+    5: "HINT 4 // you know her face, but it is not her looking at you.",
+    6: "HINT 5 // RB is her. I am someone else.",
+    7: "HINT 6 // my name starts with B.",
+    8: "HINT 7 // B I _ _ E"
   };
   let wc = 0;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const v = pw.value.trim().toLowerCase();
-    if (await sha256(v) === HASH) {
+    if (HASHES.includes(await sha256(v.normalize("NFC")))) {
       const bo = document.getElementById("blackout");
       bo.classList.add("on");
       const code = await makeCoupon();
@@ -339,7 +340,7 @@
       }, 1700);
     } else {
       wc++;
-      if (v === "rabbi") err.textContent = "close. same letters, different order.";
+      if (v === "rabbi") err.textContent = "that is her name, not mine.";
       else err.textContent = hints[wc] || wrong[wc % wrong.length];
       if (hints[wc] && v !== "rabbi") err.style.color = "#d9a441"; else err.style.color = "";
       form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
@@ -356,7 +357,7 @@
       ["> route: 3 hops [OK]", 600],
       ["> decrypting package...", 900],
       ["> sender: <span class='bad'>UNKNOWN</span>", 800],
-      ["> label on package: <span class='warn'>IBRAB</span>", 800],
+      ["> label on package: <span class='warn'>RB</span>", 800],
       ["> 1 visitor detected.", 700],
       ["> <span class='warn'>a message was left for you.</span>", 1000]
     ];
