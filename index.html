@@ -164,7 +164,7 @@
 <canvas id="rain"></canvas>
 
 <div class="term-bar" id="bar">
-  <span>conn: <span class="onion">barbi7x2k9q4m1zv.onion</span></span>
+  <span>conn: <span class="onion">ibrab7x2k9q4m1zv.onion</span></span>
   <span id="clock">--:--:--</span>
 </div>
 
@@ -203,8 +203,8 @@
 </div>
 
 <script>
-  // 정답(rabbi)의 SHA-256 해시. 정답을 바꾸려면 소문자 정답을 해시해 교체하세요.
-  const HASH = "ac87903566d622d44920bae5a4daa1e14cee7ba40c3b96633e96ca58014dabfc";
+  // 정답(barbi)의 SHA-256 해시. 정답을 바꾸려면 소문자 정답을 해시해 교체하세요.
+  const HASH = "5c97006dda384c7aadad24d12ddd70bb84c238059fc8804661e5d334df42abef";
 
   async function sha256(t) {
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -310,9 +310,12 @@
   const wrong = ["ACCESS DENIED.", "that is not who sent it.", "wrong.", "...try again."];
   // 오답 횟수가 쌓이면 단계별로 힌트 공개
   const hints = {
-    3: "HINT 1 // the name on the box is a disguise. the letters are out of order.",
-    5: "HINT 2 // rearrange them. use every letter once.",
-    7: "HINT 3 // it is a word. a title. it starts with R."
+    2: "HINT 1 // the floating letters are not random. they are a name.",
+    3: "HINT 2 // it is an anagram. the letters are out of order.",
+    4: "HINT 3 // like LISTEN becomes SILENT. rearrange them.",
+    5: "HINT 4 // use every letter once. B appears twice.",
+    7: "HINT 5 // it starts with B and ends with I.",
+    9: "HINT 6 // B A _ _ I"
   };
   let wc = 0;
   form.addEventListener("submit", async (e) => {
@@ -336,9 +339,9 @@
       }, 1700);
     } else {
       wc++;
-      if (v === "barbi") err.textContent = "that is the name on the box. not who sent it.";
+      if (v === "rabbi") err.textContent = "close. same letters, different order.";
       else err.textContent = hints[wc] || wrong[wc % wrong.length];
-      if (hints[wc] && v !== "barbi") err.style.color = "#d9a441"; else err.style.color = "";
+      if (hints[wc] && v !== "rabbi") err.style.color = "#d9a441"; else err.style.color = "";
       form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
       document.body.classList.remove("flash"); void document.body.offsetWidth; document.body.classList.add("flash");
       pw.select();
@@ -353,7 +356,7 @@
       ["> route: 3 hops [OK]", 600],
       ["> decrypting package...", 900],
       ["> sender: <span class='bad'>UNKNOWN</span>", 800],
-      ["> label on package: <span class='warn'>BARBI</span>", 800],
+      ["> label on package: <span class='warn'>IBRAB</span>", 800],
       ["> 1 visitor detected.", 700],
       ["> <span class='warn'>a message was left for you.</span>", 1000]
     ];
